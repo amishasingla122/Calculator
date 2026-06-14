@@ -14,7 +14,9 @@ def button_click(char):
             display.delete(0, tk.END)
             display.insert(tk.END, "Error")
     elif char == 'Backspace':
-        if len(current_text) > 0:
+        if current_text == "Error":
+            display.delete(0, tk.END)
+        elif len(current_text) > 0:
             display.delete(len(current_text) - 1, tk.END)
     else:
         display.insert(tk.END, char)
@@ -23,17 +25,20 @@ def button_click(char):
 def key_pressed(event):
     char = event.char
     keysym = event.keysym
-    if char in "0123456789+-*/.=":
-        if char == ('=' or '\r'):
+    
+    # Check for backspace/delete first (case-insensitive keysym and standard ASCII control characters)
+    if keysym.lower() in ["backspace", "delete", "kp_delete"] or char in ["\x08", "\x7f"]:
+        button_click("Backspace")
+    elif char and char in "0123456789+-*/.=":
+        if char == "=":
             button_click("=")
         else:
             button_click(char)
-    elif keysym in ["Return", "KP_Enter"]:
+    elif keysym in ["Return", "KP_Enter"] or char in ["\r", "\n"]:
         button_click("=")
-    elif keysym == "Escape" or char.lower() == "c":
+    elif keysym == "Escape" or (char and char.lower() == "c"):
         button_click("C")
-    elif keysym in ["BackSpace", "Delete"]:
-        button_click("Backspace")
+        
     return "break"
 
 ami_calculator = tk.Tk()
